@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twofish - Enkripsi/Dekripsi Teks</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1B4F72 0%, #2980B9 50%, #5DADE2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 700px;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header .shield-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .header h1 {
+            color: #1B4F72;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .mode-selector {
+            display: flex;
+            background: #ecf0f1;
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 25px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s;
+            background: transparent;
+            color: #7f8c8d;
+        }
+
+        .mode-btn.active {
+            background: #1B4F72;
+            color: white;
+            box-shadow: 0 4px 12px rgba(27,79,114,0.3);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group textarea,
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group textarea:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #1B4F72;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .key-row {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .key-row .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .btn-generate {
+            padding: 14px 20px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-generate:hover {
+            background: #219a52;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #1B4F72, #2980B9);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 17px;
+            font-weight: 700;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(27,79,114,0.3);
+        }
+
+        .btn-action:active {
+            transform: translateY(0);
+        }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #1B4F72;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .result-box.error {
+            border-left-color: #e74c3c;
+            background: #fdf2f2;
+        }
+
+        .result-box.success {
+            border-left-color: #27ae60;
+        }
+
+        .result-box label {
+            font-size: 12px;
+            color: #7f8c8d;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-box .result-text {
+            margin-top: 8px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            word-break: break-all;
+            color: #2c3e50;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .info-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #eaf2f8;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .info-box strong {
+            color: #1B4F72;
+        }
+
+        .spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 3px solid #ffffff40;
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 12px;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="shield-icon">&#x1F6E1;</div>
+            <h1>Twofish Cipher</h1>
+            <p>Implementasi Algoritma Twofish dari Scratch - Proyek Sistem Keamanan</p>
+        </div>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="setMode('encrypt')">
+                &#x1F512; Enkripsi
+            </button>
+            <button class="mode-btn" onclick="setMode('decrypt')">
+                &#x1F513; Dekripsi
+            </button>
+        </div>
+
+        <div class="form-group">
+            <label for="inputText" id="inputLabel">Plaintext</label>
+            <textarea id="inputText" placeholder="Masukkan teks yang akan dienkripsi..."></textarea>
+        </div>
+
+        <div class="key-row">
+            <div class="form-group">
+                <label for="key">Key / Kunci Rahasia</label>
+                <input type="text" id="key" placeholder="Minimal 4 karakter..." value="kuncirahasia1234">
+            </div>
+            <button class="btn-generate" onclick="generateKey()">Generate</button>
+        </div>
+
+        <button class="btn-action" onclick="processAction()">
+            <span class="spinner" id="spinner"></span>
+            <span id="btnText">Enkripsi Teks</span>
+        </button>
+
+        <div class="result-box" id="resultBox">
+            <label id="resultLabel">Hasil</label>
+            <div class="result-text" id="resultText"></div>
+        </div>
+
+        <div class="info-box">
+            <strong>Informasi Teknis:</strong> Menggunakan algoritma Twofish 128-bit block cipher dengan mode CBC dan PKCS#7 padding. Implementasi dari scratch tanpa library kriptografi.
+        </div>
+
+        <div class="footer">
+            Mata Kuliah Sistem Keamanan | Topik #12: Twofish
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'encrypt';
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const inputLabel = document.getElementById('inputLabel');
+            const inputText = document.getElementById('inputText');
+            const btnText = document.getElementById('btnText');
+
+            if (mode === 'encrypt') {
+                inputLabel.textContent = 'Plaintext';
+                inputText.placeholder = 'Masukkan teks yang akan dienkripsi...';
+                btnText.textContent = 'Enkripsi Teks';
+            } else {
+                inputLabel.textContent = 'Ciphertext (Base64)';
+                inputText.placeholder = 'Masukkan ciphertext dalam format Base64...';
+                btnText.textContent = 'Dekripsi Teks';
+            }
+
+            // Hide result
+            document.getElementById('resultBox').classList.remove('show');
+        }
+
+        function generateKey() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            let key = '';
+            for (let i = 0; i < 16; i++) {
+                key += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById('key').value = key;
+        }
+
+        async function processAction() {
+            const inputText = document.getElementById('inputText').value;
+            const key = document.getElementById('key').value;
+            const spinner = document.getElementById('spinner');
+            const resultBox = document.getElementById('resultBox');
+            const resultLabel = document.getElementById('resultLabel');
+            const resultText = document.getElementById('resultText');
+
+            if (!inputText.trim()) {
+                alert('Input tidak boleh kosong!');
+                return;
+            }
+
+            if (!key || key.length < 4) {
+                alert('Key minimal 4 karakter!');
+                return;
+            }
+
+            // Show spinner
+            spinner.style.display = 'inline-block';
+
+            try {
+                const endpoint = currentMode === 'encrypt' ? '/api/encrypt' : '/api/decrypt';
+                const bodyData = currentMode === 'encrypt'
+                    ? { plaintext: inputText, key: key }
+                    : { ciphertext: inputText, key: key };
+
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bodyData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    resultBox.classList.remove('error');
+                    resultBox.classList.add('success');
+                    resultLabel.textContent = currentMode === 'encrypt' ? 'Ciphertext (Base64)' : 'Plaintext';
+                    resultText.textContent = currentMode === 'encrypt' ? data.ciphertext : data.plaintext;
+                } else {
+                    resultBox.classList.remove('success');
+                    resultBox.classList.add('error');
+                    resultLabel.textContent = 'Error';
+                    resultText.textContent = data.error;
+                }
+
+                resultBox.classList.add('show');
+
+            } catch (error) {
+                resultBox.classList.remove('success');
+                resultBox.classList.add('error');
+                resultLabel.textContent = 'Error';
+                resultText.textContent = 'Gagal terhubung ke server. Pastikan server Flask berjalan.';
+                resultBox.classList.add('show');
+            } finally {
+                spinner.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
